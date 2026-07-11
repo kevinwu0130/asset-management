@@ -4,6 +4,13 @@ const express = require('express')
 const cors = require('cors')
 const { errorHandler } = require('./middleware/errorHandler')
 
+// Fail fast if the JWT secret is missing or left at an insecure default —
+// otherwise tokens could be forged with a publicly-known key.
+if (!process.env.JWT_SECRET || process.env.JWT_SECRET === 'change-this-secret') {
+  console.error('FATAL: JWT_SECRET is not set (or is the insecure default). Set a strong random value.')
+  process.exit(1)
+}
+
 const app = express()
 
 const allowedOrigins = process.env.FRONTEND_URL

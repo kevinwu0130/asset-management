@@ -17,7 +17,23 @@ const storage = multer.diskStorage({
     cb(null, `${Date.now()}-${Math.random().toString(36).slice(2)}${ext}`)
   }
 })
-const upload = multer({ storage, limits: { fileSize: 10 * 1024 * 1024 } })
+// Whitelist safe attachment types only — block html/svg/scripts that could be
+// served back from /uploads as stored XSS / phishing pages.
+const ALLOWED_MIME = new Set([
+  'image/jpeg', 'image/png', 'image/gif', 'image/webp', 'application/pdf'
+])
+const ALLOWED_EXT = new Set(['.jpg', '.jpeg', '.png', '.gif', '.webp', '.pdf'])
+const upload = multer({
+  storage,
+  limits: { fileSize: 10 * 1024 * 1024 },
+  fileFilter: (req, file, cb) => {
+    const ext = path.extname(file.originalname).toLowerCase()
+    if (ALLOWED_MIME.has(file.mimetype) && ALLOWED_EXT.has(ext)) return cb(null, true)
+    const e = new Error('不支援的檔案類型（僅允許圖片與 PDF）')
+    e.status = 400
+    cb(e)
+  }
+})
 
 // List by asset
 router.get('/asset/:assetId', authenticate, async (req, res, next) => {
@@ -32,7 +48,7 @@ router.get('/asset/:assetId', authenticate, async (req, res, next) => {
 })
 
 // Upload
-router.post('/asset/:assetId', authenticate, upload.single('file'), async (req, res, next) => {
+router.post('/asset/:assetId', authenticate, requireRole('ADMIN', 'MANAGER'), upload.single('file'), async (req, res, next) => {
   try {
     if (!req.file) return res.status(400).json({ error: '請上傳檔案' })
     const attachment = await prisma.attachment.create({

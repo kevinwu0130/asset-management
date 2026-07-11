@@ -17,7 +17,9 @@ async function request(method, path, body, isForm = false) {
     body: isForm ? body : (body ? JSON.stringify(body) : undefined)
   })
 
-  if (res.status === 401) {
+  // Don't hijack the login request's own 401 — let it surface as an error so
+  // the form can show "帳號或密碼錯誤".
+  if (res.status === 401 && path !== '/auth/login') {
     localStorage.removeItem('token')
     localStorage.removeItem('user')
     window.location.href = '/login'
@@ -27,6 +29,38 @@ async function request(method, path, body, isForm = false) {
   const data = await res.json().catch(() => ({}))
   if (!res.ok) throw new Error(data.error || '請求失敗')
   return data
+}
+
+// Authenticated file download — sends the token in the Authorization header
+// (never in the URL) and saves the response blob.
+async function downloadFile(path, fallbackName) {
+  const token = getToken()
+  const res = await fetch(`${BASE}${path}`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {}
+  })
+  if (res.status === 401) {
+    localStorage.removeItem('token')
+    localStorage.removeItem('user')
+    window.location.href = '/login'
+    return
+  }
+  if (!res.ok) throw new Error('下載失敗')
+
+  // Prefer the server-provided filename if present
+  let name = fallbackName
+  const cd = res.headers.get('Content-Disposition') || ''
+  const m = cd.match(/filename\*?=(?:UTF-8''|")?([^";]+)/i)
+  if (m) name = decodeURIComponent(m[1])
+
+  const blob = await res.blob()
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = name
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  URL.revokeObjectURL(url)
 }
 
 export const api = {
@@ -47,10 +81,7 @@ export const api = {
     create: (data) => request('POST', '/assets', data),
     update: (id, data) => request('PUT', `/assets/${id}`, data),
     delete: (id) => request('DELETE', `/assets/${id}`),
-    exportCsv: () => {
-      const token = getToken()
-      window.open(`${BASE}/assets/export/csv?token=${token}`, '_blank')
-    },
+    exportCsv: () => downloadFile('/assets/export/csv', 'assets.csv'),
     importCsv: (file) => {
       const form = new FormData()
       form.append('file', file)
@@ -89,20 +120,12 @@ export const api = {
   reports: {
     summary: (params = {}) => request('GET', '/reports/summary?' + new URLSearchParams(params)),
     inventory: (params = {}) => request('GET', '/reports/inventory?' + new URLSearchParams(params)),
-    exportInventory: (params = {}) => {
-      const token = getToken()
-      const qs = new URLSearchParams({ ...params, token })
-      window.open(`${BASE}/reports/inventory/export?${qs}`)
-    },
-    exportInventoryXlsx: (params = {}) => {
-      const token = getToken()
-      const qs = new URLSearchParams({ ...params, token })
-      window.open(`${BASE}/reports/inventory/export-xlsx?${qs}`)
-    },
-    exportAssetsXlsx: () => {
-      const token = getToken()
-      window.open(`${BASE}/reports/assets/export-xlsx?token=${token}`)
-    }
+    exportInventory: (params = {}) =>
+      downloadFile('/reports/inventory/export?' + new URLSearchParams(params), 'inventory.csv'),
+    exportInventoryXlsx: (params = {}) =>
+      downloadFile('/reports/inventory/export-xlsx?' + new URLSearchParams(params), 'inventory.xlsx'),
+    exportAssetsXlsx: () =>
+      downloadFile('/reports/assets/export-xlsx', 'assets.xlsx')
   },
   maintenance: {
     listByAsset: (assetId) => request('GET', `/maintenance/asset/${assetId}`),

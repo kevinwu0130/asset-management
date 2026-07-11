@@ -2,9 +2,10 @@ generator client {
   provider = "prisma-client-js"
 }
 
-// 本機/預設：sqlite。切換 PostgreSQL 時將 provider 改為 "postgresql" 並重新執行 prisma db push
+// 正式與本機皆使用 PostgreSQL（正式為 Neon，本機可用 docker-compose 的 postgres）。
+// 注意：Prisma 不支援用 env() 動態切換 provider，故固定為 postgresql。
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
