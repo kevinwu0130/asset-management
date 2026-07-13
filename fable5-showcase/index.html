@@ -1,0 +1,847 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>螢火寓言 · Firefly Fables</title>
+<style>
+  /* ============ 夜之寓言書 · 設計代幣 ============
+     單一「夜世界」主題：整本書發生在入夜之後，
+     所以刻意不做日間版本 —— 這是選擇，不是遺漏。 */
+  :root{
+    --night:   #0C1222;   /* 夜幕靛 · 頁面地色 */
+    --abyss:   #060A15;   /* 深淵 · 更深的段落 */
+    --moon:    #E9E2D0;   /* 月光米 · 主要文字 */
+    --moon-dim:#9A9688;   /* 月光轉暗 · 次要文字 */
+    --ember:   #FFC96B;   /* 螢火琥珀 · 唯一的亮點 */
+    --jade:    #8FBFAA;   /* 青玉 · 輔助色，只用於互動回饋 */
+    --mist:    #2B3450;   /* 霧線 · 邊框與分隔 */
+
+    --serif: "Noto Serif TC","Songti TC","STSong","PMingLiU",Georgia,serif;
+    --sans:  "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+
+    --step--1: 0.8125rem;
+    --step-0:  1rem;
+    --step-1:  1.25rem;
+    --step-2:  1.625rem;
+    --step-3:  2.375rem;
+    --step-4:  clamp(2.75rem, 2rem + 4vw, 4.75rem);
+  }
+
+  *{ box-sizing:border-box; margin:0; }
+
+  html{ scroll-behavior:smooth; }
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+  }
+
+  body{
+    background:var(--night);
+    color:var(--moon);
+    font-family:var(--serif);
+    font-size:var(--step-0);
+    line-height:1.9;
+    overflow-x:hidden;
+  }
+
+  ::selection{ background:var(--ember); color:var(--abyss); }
+
+  a{ color:inherit; }
+  button{ font:inherit; cursor:pointer; }
+  button:focus-visible, a:focus-visible{
+    outline:2px solid var(--ember);
+    outline-offset:3px;
+  }
+
+  /* ============ 導覽 ============ */
+  .nav{
+    position:fixed; inset:0 0 auto 0; z-index:40;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:1.1rem clamp(1.25rem, 4vw, 3rem);
+    background:linear-gradient(to bottom, rgba(6,10,21,.85), rgba(6,10,21,0));
+    pointer-events:none;
+  }
+  .nav > *{ pointer-events:auto; }
+  .nav-mark{
+    font-family:var(--sans); font-size:var(--step--1);
+    letter-spacing:.35em; text-transform:uppercase;
+    color:var(--ember); text-decoration:none;
+  }
+  .nav-links{ display:flex; gap:1.75rem; }
+  .nav-links a{
+    font-family:var(--sans); font-size:var(--step--1);
+    letter-spacing:.2em; color:var(--moon-dim); text-decoration:none;
+    transition:color .3s;
+  }
+  .nav-links a:hover{ color:var(--moon); }
+  @media (max-width:600px){ .nav-links{ display:none; } }
+
+  /* ============ 第一幕 · 螢火之野 ============ */
+  .hero{
+    position:relative; height:100svh; min-height:560px;
+    display:grid; place-items:center;
+  }
+  #fireflies{
+    position:absolute; inset:0; width:100%; height:100%;
+    display:block; cursor:none;
+  }
+  .hero-copy{
+    position:relative; z-index:2; text-align:center;
+    padding:0 1.5rem; pointer-events:none;
+  }
+  .hero-eyebrow{
+    font-family:var(--sans); font-size:var(--step--1);
+    letter-spacing:.55em; text-indent:.55em;
+    color:var(--jade); margin-bottom:1.5rem;
+  }
+  .hero-title{
+    font-size:var(--step-4); font-weight:600;
+    letter-spacing:.12em; text-wrap:balance; line-height:1.35;
+    text-shadow:0 0 60px rgba(255,201,107,.25);
+  }
+  .hero-sub{
+    margin-top:1.75rem; color:var(--moon-dim);
+    font-size:var(--step-1); letter-spacing:.08em;
+  }
+  .hero-hint{
+    position:absolute; bottom:2.5rem; left:0; right:0;
+    text-align:center; font-family:var(--sans);
+    font-size:var(--step--1); letter-spacing:.25em;
+    color:var(--moon-dim); pointer-events:none;
+    animation:hint-breathe 4s ease-in-out infinite;
+  }
+  @keyframes hint-breathe{
+    0%,100%{ opacity:.45; } 50%{ opacity:.95; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .hero-hint{ animation:none; opacity:.8; }
+  }
+
+  /* ============ 章節骨架 ============ */
+  .chapter{
+    max-width:44rem; margin:0 auto;
+    padding:clamp(5rem, 12vh, 9rem) 1.5rem 0;
+  }
+  .chapter-wide{ max-width:60rem; }
+  .chapter-label{
+    font-family:var(--sans); font-size:var(--step--1);
+    letter-spacing:.45em; text-indent:.45em; color:var(--jade);
+    text-align:center; margin-bottom:1.25rem;
+  }
+  .chapter-title{
+    font-size:var(--step-3); font-weight:600; letter-spacing:.1em;
+    text-align:center; text-wrap:balance; margin-bottom:2.5rem;
+  }
+  .prose{ color:var(--moon); }
+  .prose p + p{ margin-top:1.4em; }
+  .prose .dim{ color:var(--moon-dim); }
+
+  /* 卷軸浮現 */
+  .reveal{ opacity:0; transform:translateY(28px);
+    transition:opacity .9s ease, transform .9s ease; }
+  .reveal.is-in{ opacity:1; transform:none; }
+  @media (prefers-reduced-motion: reduce){
+    .reveal{ opacity:1; transform:none; transition:none; }
+  }
+
+  /* ============ 第二幕 · 星座工坊 ============ */
+  .atelier{
+    position:relative; margin-top:3rem;
+    border:1px solid var(--mist); border-radius:4px;
+    background:var(--abyss);
+    overflow:hidden;
+  }
+  #skyboard{
+    display:block; width:100%; height:min(62vh, 540px);
+    cursor:crosshair; touch-action:manipulation;
+  }
+  .atelier-bar{
+    display:flex; flex-wrap:wrap; gap:.75rem; align-items:center;
+    justify-content:space-between;
+    padding:.9rem 1.1rem; border-top:1px solid var(--mist);
+    font-family:var(--sans);
+  }
+  .atelier-status{
+    font-size:var(--step--1); letter-spacing:.12em; color:var(--moon-dim);
+  }
+  .atelier-status strong{ color:var(--ember); font-weight:600; }
+  .atelier-actions{ display:flex; gap:.6rem; }
+
+  .btn{
+    font-family:var(--sans); font-size:var(--step--1);
+    letter-spacing:.18em; text-indent:.18em;
+    padding:.55rem 1.2rem;
+    background:transparent; color:var(--moon);
+    border:1px solid var(--mist); border-radius:2px;
+    transition:border-color .3s, color .3s, background .3s;
+  }
+  .btn:hover{ border-color:var(--ember); color:var(--ember); }
+  .btn-solid{
+    background:var(--ember); color:var(--abyss);
+    border-color:var(--ember); font-weight:600;
+  }
+  .btn-solid:hover{ background:#FFDA93; color:var(--abyss); }
+  .btn:disabled{ opacity:.35; cursor:default; }
+  .btn:disabled:hover{ border-color:var(--mist); color:var(--moon); }
+
+  /* ============ 第三幕 · 寓言織機 ============ */
+  .loom{ margin-top:3rem; }
+  .loom-group + .loom-group{ margin-top:2rem; }
+  .loom-group-name{
+    font-family:var(--sans); font-size:var(--step--1);
+    letter-spacing:.3em; color:var(--jade); margin-bottom:.9rem;
+  }
+  .chips{ display:flex; flex-wrap:wrap; gap:.6rem; }
+  .chip{
+    font-family:var(--serif); font-size:var(--step-0);
+    letter-spacing:.06em;
+    padding:.45rem 1.05rem;
+    background:transparent; color:var(--moon-dim);
+    border:1px solid var(--mist); border-radius:999px;
+    transition:all .25s;
+  }
+  .chip:hover{ color:var(--moon); border-color:var(--moon-dim); }
+  .chip[aria-pressed="true"]{
+    color:var(--abyss); background:var(--ember); border-color:var(--ember);
+    font-weight:600;
+  }
+  .loom-actions{
+    display:flex; gap:.75rem; margin-top:2.5rem; justify-content:center;
+  }
+
+  .fable-scroll{
+    margin-top:3rem; padding:2.5rem clamp(1.5rem, 5vw, 3.5rem);
+    border:1px solid var(--mist); border-radius:4px;
+    background:linear-gradient(180deg, rgba(255,201,107,.045), rgba(6,10,21,.6));
+    min-height:12rem;
+  }
+  .fable-title{
+    font-size:var(--step-2); font-weight:600; letter-spacing:.15em;
+    text-align:center; margin-bottom:1.6rem; color:var(--ember);
+  }
+  .fable-body{
+    font-size:var(--step-1); line-height:2.2; letter-spacing:.04em;
+    white-space:pre-wrap; text-align:justify;
+  }
+  .fable-moral{
+    margin-top:1.8rem; padding-top:1.4rem;
+    border-top:1px dashed var(--mist);
+    color:var(--jade); text-align:center; letter-spacing:.1em;
+  }
+  .fable-empty{
+    color:var(--moon-dim); text-align:center;
+    padding:2.5rem 0; letter-spacing:.1em;
+  }
+  .caret{
+    display:inline-block; width:.6em; height:1.1em;
+    background:var(--ember); vertical-align:-0.15em;
+    animation:caret-blink 1s steps(1) infinite;
+  }
+  @keyframes caret-blink{ 50%{ opacity:0; } }
+  @media (prefers-reduced-motion: reduce){
+    .caret{ animation:none; }
+  }
+
+  /* ============ 尾聲 ============ */
+  .colophon{
+    margin-top:clamp(6rem, 14vh, 10rem);
+    padding:4rem 1.5rem 5rem;
+    border-top:1px solid var(--mist);
+    text-align:center; background:var(--abyss);
+  }
+  .colophon p{
+    color:var(--moon-dim); font-family:var(--sans);
+    font-size:var(--step--1); letter-spacing:.2em; line-height:2.4;
+  }
+  .colophon .ember{ color:var(--ember); }
+</style>
+
+<!-- ═══════════ 第一幕 · 螢火之野 ═══════════ -->
+<nav class="nav" aria-label="主導覽">
+  <a class="nav-mark" href="#top">螢火寓言</a>
+  <div class="nav-links">
+    <a href="#atelier">星座工坊</a>
+    <a href="#loom">寓言織機</a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <canvas id="fireflies" aria-label="互動螢火蟲畫布：移動滑鼠召集螢火，點擊釋放光芒"></canvas>
+  <div class="hero-copy">
+    <p class="hero-eyebrow">An Interactive Night Book</p>
+    <h1 class="hero-title">螢火寓言</h1>
+    <p class="hero-sub">一本入夜才翻得開的書，由 Fable 5 執筆。</p>
+  </div>
+  <p class="hero-hint">移動滑鼠，召集螢火 · 點一下，放一盞燈</p>
+</header>
+
+<!-- ═══════════ 序 ═══════════ -->
+<section class="chapter reveal">
+  <p class="chapter-label">序</p>
+  <h2 class="chapter-title">夜裡的東西，白天講不清楚</h2>
+  <div class="prose">
+    <p>
+      每一則寓言都是在夜裡寫成的。狐狸要等月亮出來才肯開口，
+      石獅要等廟門關上才敢眨眼，燈塔守的話，只有霧聽得懂。
+    </p>
+    <p class="dim">
+      這本書有三頁。第一頁是你剛剛走過的螢火之野；
+      第二頁是一座讓你親手連星成座的工坊；
+      第三頁是一台織機——選好角色與場景，它會替你織出一則新的寓言。
+    </p>
+  </div>
+</section>
+
+<!-- ═══════════ 第二幕 · 星座工坊 ═══════════ -->
+<section class="chapter chapter-wide reveal" id="atelier">
+  <p class="chapter-label">第二幕</p>
+  <h2 class="chapter-title">星座工坊</h2>
+  <div class="prose" style="max-width:44rem; margin:0 auto;">
+    <p class="dim" style="text-align:center;">
+      在下面的夜空點下星星，星與星會自己牽起線。
+      放滿三顆之後，按「命名這個星座」，夜空會告訴你它叫什麼。
+    </p>
+  </div>
+  <div class="atelier">
+    <canvas id="skyboard" aria-label="星座繪製畫布：點擊放置星星，連成你自己的星座"></canvas>
+    <div class="atelier-bar">
+      <p class="atelier-status" id="sky-status">尚未有星 · 點擊夜空開始</p>
+      <div class="atelier-actions">
+        <button class="btn" id="sky-clear" type="button">拂去重來</button>
+        <button class="btn btn-solid" id="sky-name" type="button" disabled>命名這個星座</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ 第三幕 · 寓言織機 ═══════════ -->
+<section class="chapter reveal" id="loom">
+  <p class="chapter-label">第三幕</p>
+  <h2 class="chapter-title">寓言織機</h2>
+  <div class="prose">
+    <p class="dim" style="text-align:center;">
+      挑一位主角、一個地方、一樣心事，讓織機動起來。
+      也可以什麼都不選，按「擲骰」交給夜風決定。
+    </p>
+  </div>
+
+  <div class="loom">
+    <div class="loom-group">
+      <p class="loom-group-name">主角</p>
+      <div class="chips" id="chips-hero" role="group" aria-label="選擇主角"></div>
+    </div>
+    <div class="loom-group">
+      <p class="loom-group-name">地方</p>
+      <div class="chips" id="chips-place" role="group" aria-label="選擇地方"></div>
+    </div>
+    <div class="loom-group">
+      <p class="loom-group-name">心事</p>
+      <div class="chips" id="chips-want" role="group" aria-label="選擇心事"></div>
+    </div>
+
+    <div class="loom-actions">
+      <button class="btn" id="loom-dice" type="button">擲骰</button>
+      <button class="btn btn-solid" id="loom-weave" type="button">織一則寓言</button>
+    </div>
+
+    <div class="fable-scroll" aria-live="polite">
+      <div id="fable-out">
+        <p class="fable-empty">織機安靜地等著。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ 尾聲 ═══════════ -->
+<footer class="colophon">
+  <p>
+    《螢火寓言》— 一頁式互動夜書<br>
+    由 <span class="ember">Fable 5</span> 構思、撰稿、繪製與編寫 · 純手工 Canvas，無任何外部依賴<br>
+    夜深了，記得把燈留給下一位讀者
+  </p>
+</footer>
+
+<script>
+"use strict";
+/* ════════════════════════════════════════════════
+   螢火寓言 · 互動引擎
+   三個裝置：螢火之野 / 星座工坊 / 寓言織機
+   ════════════════════════════════════════════════ */
+
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- 共用：高解析畫布 ---------- */
+function fitCanvas(canvas){
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  const r = canvas.getBoundingClientRect();
+  canvas.width  = Math.max(1, Math.round(r.width  * dpr));
+  canvas.height = Math.max(1, Math.round(r.height * dpr));
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w: r.width, h: r.height };
+}
+
+/* ---------- 共用：預先烘焙的光暈貼圖 ---------- */
+function makeGlow(size, inner, outer){
+  const c = document.createElement("canvas");
+  c.width = c.height = size;
+  const g = c.getContext("2d");
+  const grad = g.createRadialGradient(size/2, size/2, 0, size/2, size/2, size/2);
+  grad.addColorStop(0, inner);
+  grad.addColorStop(1, outer);
+  g.fillStyle = grad;
+  g.fillRect(0, 0, size, size);
+  return c;
+}
+const GLOW_EMBER = makeGlow(64, "rgba(255,214,140,.9)", "rgba(255,201,107,0)");
+const GLOW_JADE  = makeGlow(64, "rgba(178,225,205,.9)", "rgba(143,191,170,0)");
+
+/* ════════════ 第一幕 · 螢火之野 ════════════ */
+(function firefliesField(){
+  const canvas = document.getElementById("fireflies");
+  let { ctx, w, h } = fitCanvas(canvas);
+  addEventListener("resize", () => ({ ctx, w, h } = fitCanvas(canvas)));
+
+  const N = Math.min(140, Math.round(innerWidth / 10));
+  const flies = [];
+  for(let i = 0; i < N; i++){
+    flies.push({
+      x: Math.random() * innerWidth,
+      y: Math.random() * innerHeight,
+      vx: 0, vy: 0,
+      phase: Math.random() * Math.PI * 2,   // 呼吸相位
+      wander: Math.random() * Math.PI * 2,  // 漫遊方向
+      size: 1.2 + Math.random() * 2.2,
+      jade: Math.random() < 0.14            // 少數青玉色的螢火
+    });
+  }
+
+  /* 燈籠（游標）與點擊漣漪 */
+  const lantern = { x: -999, y: -999, on: false };
+  const bursts = [];
+
+  canvas.addEventListener("pointermove", e => {
+    const r = canvas.getBoundingClientRect();
+    lantern.x = e.clientX - r.left;
+    lantern.y = e.clientY - r.top;
+    lantern.on = true;
+  });
+  canvas.addEventListener("pointerleave", () => { lantern.on = false; });
+  canvas.addEventListener("pointerdown", e => {
+    const r = canvas.getBoundingClientRect();
+    bursts.push({ x: e.clientX - r.left, y: e.clientY - r.top, t: 0 });
+  });
+
+  /* 流星 */
+  let meteor = null;
+  function maybeMeteor(){
+    if(!meteor && Math.random() < 0.003){
+      meteor = {
+        x: Math.random() * w * 0.7 + w * 0.15,
+        y: Math.random() * h * 0.3,
+        vx: 6 + Math.random() * 4,
+        vy: 2.4 + Math.random() * 1.6,
+        life: 1
+      };
+    }
+  }
+
+  /* 靜態星塵背景（畫一次的緩存） */
+  let dust = null;
+  function bakeDust(){
+    dust = document.createElement("canvas");
+    dust.width = canvas.width; dust.height = canvas.height;
+    const g = dust.getContext("2d");
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    for(let i = 0; i < 90; i++){
+      g.fillStyle = `rgba(233,226,208,${0.05 + Math.random() * 0.22})`;
+      const s = Math.random() * 1.4 + 0.3;
+      g.fillRect(Math.random() * w, Math.random() * h, s, s);
+    }
+  }
+  bakeDust();
+  addEventListener("resize", bakeDust);
+
+  let t = 0;
+  function frame(){
+    t += 0.016;
+    ctx.clearRect(0, 0, w, h);
+    ctx.drawImage(dust, 0, 0, w, h);
+
+    /* 燈籠光 */
+    if(lantern.on){
+      ctx.globalAlpha = 0.5;
+      ctx.drawImage(GLOW_EMBER, lantern.x - 44, lantern.y - 44, 88, 88);
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = "rgba(255,222,160,.95)";
+      ctx.beginPath();
+      ctx.arc(lantern.x, lantern.y, 2.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    /* 點擊漣漪 */
+    for(let i = bursts.length - 1; i >= 0; i--){
+      const b = bursts[i];
+      b.t += 0.03;
+      if(b.t >= 1){ bursts.splice(i, 1); continue; }
+      ctx.strokeStyle = `rgba(255,201,107,${(1 - b.t) * 0.55})`;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, b.t * 90, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    /* 螢火 */
+    for(const f of flies){
+      /* 漫遊：方向緩慢地飄 */
+      f.wander += (Math.random() - 0.5) * 0.3;
+      let ax = Math.cos(f.wander) * 0.02;
+      let ay = Math.sin(f.wander) * 0.02;
+
+      /* 被燈籠吸引（保持一點距離，像好奇又害羞） */
+      if(lantern.on){
+        const dx = lantern.x - f.x, dy = lantern.y - f.y;
+        const d = Math.hypot(dx, dy);
+        if(d < 260 && d > 0.001){
+          const pull = d > 60 ? 0.06 : -0.10; /* 太近會退開 */
+          ax += (dx / d) * pull;
+          ay += (dy / d) * pull;
+        }
+      }
+      /* 漣漪把螢火推開 */
+      for(const b of bursts){
+        const dx = f.x - b.x, dy = f.y - b.y;
+        const d = Math.hypot(dx, dy);
+        const ring = b.t * 90;
+        if(d > 0.001 && Math.abs(d - ring) < 34){
+          ax += (dx / d) * 0.6;
+          ay += (dy / d) * 0.6;
+        }
+      }
+
+      f.vx = (f.vx + ax) * 0.94;
+      f.vy = (f.vy + ay) * 0.94;
+      f.x += f.vx; f.y += f.vy;
+
+      /* 環形邊界 */
+      if(f.x < -20) f.x = w + 20; if(f.x > w + 20) f.x = -20;
+      if(f.y < -20) f.y = h + 20; if(f.y > h + 20) f.y = -20;
+
+      /* 呼吸式亮度 */
+      f.phase += 0.02 + f.size * 0.004;
+      const glow = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(f.phase));
+      const sprite = f.jade ? GLOW_JADE : GLOW_EMBER;
+      const gs = f.size * 12;
+      ctx.globalAlpha = glow * 0.8;
+      ctx.drawImage(sprite, f.x - gs/2, f.y - gs/2, gs, gs);
+      ctx.globalAlpha = glow;
+      ctx.fillStyle = f.jade ? "rgba(210,240,226,.95)" : "rgba(255,232,180,.95)";
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.size * 0.5 + 0.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    /* 流星 */
+    maybeMeteor();
+    if(meteor){
+      meteor.x += meteor.vx; meteor.y += meteor.vy;
+      meteor.life -= 0.012;
+      if(meteor.life <= 0 || meteor.x > w + 60){ meteor = null; }
+      else{
+        const grad = ctx.createLinearGradient(
+          meteor.x, meteor.y,
+          meteor.x - meteor.vx * 14, meteor.y - meteor.vy * 14);
+        grad.addColorStop(0, `rgba(233,226,208,${meteor.life * 0.9})`);
+        grad.addColorStop(1, "rgba(233,226,208,0)");
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(meteor.x, meteor.y);
+        ctx.lineTo(meteor.x - meteor.vx * 14, meteor.y - meteor.vy * 14);
+        ctx.stroke();
+      }
+    }
+
+    requestAnimationFrame(frame);
+  }
+
+  if(REDUCED){
+    /* 減少動態：畫一張靜止的螢火夜景 */
+    ctx.drawImage(dust, 0, 0, w, h);
+    for(const f of flies){
+      const gs = f.size * 12;
+      ctx.globalAlpha = 0.7;
+      ctx.drawImage(f.jade ? GLOW_JADE : GLOW_EMBER, f.x - gs/2, f.y - gs/2, gs, gs);
+    }
+    ctx.globalAlpha = 1;
+    canvas.style.cursor = "default";
+  }else{
+    requestAnimationFrame(frame);
+  }
+})();
+
+/* ════════════ 第二幕 · 星座工坊 ════════════ */
+(function constellationAtelier(){
+  const canvas = document.getElementById("skyboard");
+  const statusEl = document.getElementById("sky-status");
+  const nameBtn = document.getElementById("sky-name");
+  const clearBtn = document.getElementById("sky-clear");
+  let { ctx, w, h } = fitCanvas(canvas);
+  addEventListener("resize", () => ({ ctx, w, h } = fitCanvas(canvas)));
+
+  let stars = [];          // {x, y, born}
+  let named = null;        // 已命名的星座名稱
+  let sparkle = 0;         // 命名時的閃光
+
+  const NAME_A = ["螢","霧","潮","岸","燈","橋","犬","鹿","匙","傘","茶","舟","硯","鈴"];
+  const NAME_B = ["之弓","之匙","之犁","之杯","之橋","之尾","之冠","之錨","之梯","之鏡","之筏","之鐘"];
+
+  function setStatus(){
+    if(named){
+      statusEl.innerHTML = `這個星座名叫 <strong>「${named}」</strong> · 已載入今晚的夜空`;
+    }else if(stars.length === 0){
+      statusEl.textContent = "尚未有星 · 點擊夜空開始";
+    }else{
+      statusEl.innerHTML = `已放 <strong>${stars.length}</strong> 顆星` +
+        (stars.length >= 3 ? " · 可以命名了" : ` · 再放 ${3 - stars.length} 顆就能命名`);
+    }
+    nameBtn.disabled = named !== null || stars.length < 3;
+  }
+
+  canvas.addEventListener("pointerdown", e => {
+    if(named) return; /* 命名後的星座是完成品，先拂去再畫新的 */
+    const r = canvas.getBoundingClientRect();
+    stars.push({ x: e.clientX - r.left, y: e.clientY - r.top, born: performance.now() });
+    setStatus();
+    if(REDUCED) draw(performance.now());
+  });
+
+  nameBtn.addEventListener("click", () => {
+    named = NAME_A[Math.floor(Math.random() * NAME_A.length)]
+          + NAME_B[Math.floor(Math.random() * NAME_B.length)];
+    sparkle = 1;
+    setStatus();
+    if(REDUCED) draw(performance.now());
+  });
+
+  clearBtn.addEventListener("click", () => {
+    stars = []; named = null; sparkle = 0;
+    setStatus();
+    if(REDUCED) draw(performance.now());
+  });
+
+  function draw(now){
+    ctx.clearRect(0, 0, w, h);
+
+    /* 底部微微的地平霧 */
+    const fog = ctx.createLinearGradient(0, h * 0.75, 0, h);
+    fog.addColorStop(0, "rgba(43,52,80,0)");
+    fog.addColorStop(1, "rgba(43,52,80,.35)");
+    ctx.fillStyle = fog;
+    ctx.fillRect(0, 0, w, h);
+
+    /* 連線（依放置順序） */
+    if(stars.length > 1){
+      ctx.strokeStyle = named
+        ? "rgba(255,201,107,.65)"
+        : "rgba(143,191,170,.4)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(stars[0].x, stars[0].y);
+      for(let i = 1; i < stars.length; i++) ctx.lineTo(stars[i].x, stars[i].y);
+      if(named && stars.length > 2) ctx.closePath(); /* 命名後閉合成形 */
+      ctx.stroke();
+    }
+
+    /* 星星本體 */
+    for(let i = 0; i < stars.length; i++){
+      const s = stars[i];
+      const age = REDUCED ? 1 : Math.max(0, Math.min(1, (now - s.born) / 500));
+      const tw = REDUCED ? 1 : 0.75 + 0.25 * Math.sin(now / 400 + i * 1.7);
+      const size = (named ? 22 : 18) * age * tw;
+      ctx.globalAlpha = age;
+      ctx.drawImage(named ? GLOW_EMBER : GLOW_JADE,
+        s.x - size/2, s.y - size/2, size, size);
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = named ? "rgba(255,232,180,.95)" : "rgba(220,242,232,.95)";
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, 1.8 * age, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    /* 命名閃光 + 名字落款 */
+    if(named){
+      if(sparkle > 0){
+        const cx = stars.reduce((a, s) => a + s.x, 0) / stars.length;
+        const cy = stars.reduce((a, s) => a + s.y, 0) / stars.length;
+        ctx.strokeStyle = `rgba(255,201,107,${sparkle * 0.7})`;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(cx, cy, (1 - sparkle) * 140 + 20, 0, Math.PI * 2);
+        ctx.stroke();
+        sparkle = Math.max(0, sparkle - 0.02);
+      }
+      ctx.font = `600 ${Math.min(30, w / 16)}px "Noto Serif TC","Songti TC",Georgia,serif`;
+      ctx.fillStyle = "rgba(255,201,107,.9)";
+      ctx.textAlign = "right";
+      ctx.fillText(`「${named}」`, w - 28, h - 28);
+    }
+  }
+
+  function loop(now){
+    draw(now);
+    requestAnimationFrame(loop);
+  }
+  if(REDUCED){ draw(performance.now()); }
+  else{ requestAnimationFrame(loop); }
+  setStatus();
+})();
+
+/* ════════════ 第三幕 · 寓言織機 ════════════ */
+(function fableLoom(){
+  const HEROES = [
+    { label:"提燈的狐狸", name:"提燈的狐狸", pron:"牠" },
+    { label:"守廟的石獅", name:"守廟的石獅", pron:"牠" },
+    { label:"退休的燈塔守", name:"退休的燈塔守", pron:"他" },
+    { label:"逆風的紙鶴", name:"一隻逆風的紙鶴", pron:"牠" },
+    { label:"背著月亮的蝸牛", name:"背著月亮的蝸牛", pron:"牠" },
+    { label:"愛遲到的鐘", name:"一座愛遲到的老鐘", pron:"它" }
+  ];
+  const PLACES = [
+    { label:"退潮後的港口", scene:"退潮後的港口", detail:"空氣裡有鹽和舊纜繩的味道" },
+    { label:"打烊的夜市", scene:"剛打烊的夜市", detail:"燈一盞一盞熄，只剩湯的香氣還醒著" },
+    { label:"起霧的山道", scene:"起霧的山道", detail:"十步之外的世界都被借走了" },
+    { label:"末班車的月台", scene:"末班車開走後的月台", detail:"時刻表安靜得像一首背完的詩" },
+    { label:"曬穀場的邊上", scene:"夜裡的曬穀場", detail:"白天的熱氣還躺在石板上沒走" },
+    { label:"舊書店的閣樓", scene:"舊書店的閣樓", detail:"每一本書都在假裝睡著" }
+  ];
+  const WANTS = [
+    { label:"想被記得", want:"想被人記得", turn:"卻發現自己先忘了別人",
+      moral:"想被記得的，先去記得。" },
+    { label:"想飛得更高", want:"一心想飛得更高", turn:"卻在最高處聽不見任何人喊牠的名字",
+      moral:"高度是風給的，方向才是自己的。" },
+    { label:"怕天亮", want:"最怕天亮", turn:"卻發現黎明只是把燈交還給太陽",
+      moral:"熄燈不是結束，是換班。" },
+    { label:"想找一個聽眾", want:"想找一個肯聽完故事的聽眾", turn:"最後把故事講給了自己的影子",
+      moral:"影子聽完的故事，才是真話。" },
+    { label:"想修好一樣舊東西", want:"想把一樣壞掉的舊東西修好", turn:"修到一半才明白，壞掉的地方正是它的來歷",
+      moral:"有些裂縫不必補，光是從那裡進來的。" },
+    { label:"想知道自己有沒有用", want:"開始懷疑自己還有沒有用", turn:"直到有人在黑暗裡循著牠的光走了很遠的路",
+      moral:"你以為的微弱，是別人整晚的方向。" }
+  ];
+
+  const state = { hero:null, place:null, want:null };
+
+  function buildChips(elId, items, key){
+    const box = document.getElementById(elId);
+    items.forEach((item, i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip";
+      b.textContent = item.label;
+      b.setAttribute("aria-pressed", "false");
+      b.addEventListener("click", () => {
+        state[key] = (state[key] === i) ? null : i;
+        [...box.children].forEach((c, j) =>
+          c.setAttribute("aria-pressed", String(state[key] === j)));
+      });
+      box.appendChild(b);
+    });
+  }
+  buildChips("chips-hero",  HEROES, "hero");
+  buildChips("chips-place", PLACES, "place");
+  buildChips("chips-want",  WANTS,  "want");
+
+  function pickRandom(){
+    state.hero  = Math.floor(Math.random() * HEROES.length);
+    state.place = Math.floor(Math.random() * PLACES.length);
+    state.want  = Math.floor(Math.random() * WANTS.length);
+    ["chips-hero","chips-place","chips-want"].forEach((id, gi) => {
+      const key = ["hero","place","want"][gi];
+      [...document.getElementById(id).children].forEach((c, j) =>
+        c.setAttribute("aria-pressed", String(state[key] === j)));
+    });
+  }
+
+  function weave(){
+    const H = HEROES[state.hero  ?? Math.floor(Math.random() * HEROES.length)];
+    const P = PLACES[state.place ?? Math.floor(Math.random() * PLACES.length)];
+    const W = WANTS [state.want  ?? Math.floor(Math.random() * WANTS.length)];
+
+    const title = `${H.label} · ${P.label}`;
+    const body =
+      `${P.scene}，${P.detail}。${H.name}就在這時候出現了。\n` +
+      `${H.pron}${W.want}，於是夜復一夜地留在這裡——` +
+      `數過往來的影子，聽過所有不肯說完的話。\n` +
+      `${W.turn}。那一刻，${P.scene}忽然安靜下來，` +
+      `連風都放輕了腳步，像是怕吵醒一個剛剛想通的人。`;
+
+    return { title, body, moral: W.moral };
+  }
+
+  /* 打字機輸出 */
+  let typing = 0; /* 世代計數，避免連按時互相打架 */
+  async function present({ title, body, moral }){
+    const gen = ++typing;
+    const out = document.getElementById("fable-out");
+    out.innerHTML = "";
+
+    const tEl = document.createElement("p");
+    tEl.className = "fable-title";
+    tEl.textContent = `「${title}」`;
+    const bEl = document.createElement("p");
+    bEl.className = "fable-body";
+    const mEl = document.createElement("p");
+    mEl.className = "fable-moral";
+    mEl.textContent = `—— ${moral}`;
+    mEl.style.opacity = "0";
+    mEl.style.transition = "opacity 1.2s ease";
+    out.append(tEl, bEl, mEl);
+
+    if(REDUCED){
+      bEl.textContent = body;
+      mEl.style.opacity = "1";
+      return;
+    }
+
+    const caret = document.createElement("span");
+    caret.className = "caret";
+    bEl.appendChild(caret);
+    const textNode = document.createTextNode("");
+    bEl.insertBefore(textNode, caret);
+
+    for(const ch of body){
+      if(gen !== typing) return; /* 有新的一則開始織了 */
+      textNode.data += ch;
+      const pause = "。！？".includes(ch) ? 260 : ("，、—".includes(ch) ? 130 : 26);
+      await new Promise(r => setTimeout(r, pause));
+    }
+    caret.remove();
+    mEl.style.opacity = "1";
+  }
+
+  document.getElementById("loom-weave").addEventListener("click", () => present(weave()));
+  document.getElementById("loom-dice").addEventListener("click", () => {
+    pickRandom();
+    present(weave());
+  });
+})();
+
+/* ════════════ 卷軸浮現 ════════════ */
+(function scrollReveal(){
+  const els = document.querySelectorAll(".reveal");
+  if(REDUCED || !("IntersectionObserver" in window)){
+    els.forEach(el => el.classList.add("is-in"));
+    return;
+  }
+  const io = new IntersectionObserver(entries => {
+    for(const en of entries){
+      if(en.isIntersecting){
+        en.target.classList.add("is-in");
+        io.unobserve(en.target);
+      }
+    }
+  }, { threshold: 0.15 });
+  els.forEach(el => io.observe(el));
+})();
+</script>
