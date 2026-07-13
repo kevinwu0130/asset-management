@@ -1,12 +1,14 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
+import ParticleField from '../components/ParticleField'
 
 export default function Login() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [shake, setShake] = useState(false)
   const { login } = useAuth()
   const navigate = useNavigate()
 
@@ -19,36 +21,71 @@ export default function Login() {
       navigate('/')
     } catch (err) {
       setError(err.message)
+      setShake(true)
+      setTimeout(() => setShake(false), 500)
     } finally {
       setLoading(false)
     }
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-50 to-blue-50">
-      <div className="bg-white rounded-2xl shadow-lg p-8 w-full max-w-sm">
+    <div className="relative min-h-screen flex items-center justify-center bg-slate-950 text-white overflow-hidden">
+      <ParticleField density={70} />
+      <div className="absolute -top-32 -left-32 w-96 h-96 bg-indigo-600/25 rounded-full blur-3xl animate-blob" />
+      <div className="absolute -bottom-32 -right-32 w-96 h-96 bg-cyan-500/25 rounded-full blur-3xl animate-blob [animation-delay:2s]" />
+
+      <div
+        className={`relative z-10 w-full max-w-sm mx-4 rounded-2xl border border-white/10 bg-white/5 backdrop-blur-xl p-8 shadow-2xl shadow-indigo-500/10 animate-fade-up ${shake ? 'animate-shake' : ''}`}
+      >
         <div className="text-center mb-8">
-          <div className="text-4xl mb-2">📋</div>
-          <h1 className="text-xl font-bold text-gray-900">資產管理系統</h1>
-          <p className="text-sm text-gray-500 mt-1">請登入以繼續</p>
+          <div className="text-5xl mb-3 animate-float inline-block">📋</div>
+          <h1 className="text-2xl font-bold bg-gradient-to-r from-indigo-300 to-cyan-300 bg-clip-text text-transparent">
+            AssetFlow
+          </h1>
+          <p className="text-sm text-slate-400 mt-1">資產管理系統 · 請登入以繼續</p>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-5">
           {error && (
-            <div className="p-3 bg-red-50 border border-red-200 text-red-700 rounded-lg text-sm">{error}</div>
+            <div className="p-3 rounded-lg border border-red-400/30 bg-red-500/10 text-red-300 text-sm">{error}</div>
           )}
           <div>
-            <label className="label">Email</label>
-            <input type="email" className="input" value={email} onChange={e => setEmail(e.target.value)} required autoFocus />
+            <label className="block text-sm font-medium text-slate-300 mb-1.5">Email</label>
+            <input
+              type="email"
+              className="w-full rounded-lg border border-white/10 bg-white/5 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-400/60 focus:border-transparent transition-shadow"
+              placeholder="you@example.com"
+              value={email}
+              onChange={e => setEmail(e.target.value)}
+              required
+              autoFocus
+            />
           </div>
           <div>
-            <label className="label">密碼</label>
-            <input type="password" className="input" value={password} onChange={e => setPassword(e.target.value)} required />
+            <label className="block text-sm font-medium text-slate-300 mb-1.5">密碼</label>
+            <input
+              type="password"
+              className="w-full rounded-lg border border-white/10 bg-white/5 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-400/60 focus:border-transparent transition-shadow"
+              placeholder="••••••••"
+              value={password}
+              onChange={e => setPassword(e.target.value)}
+              required
+            />
           </div>
-          <button type="submit" disabled={loading} className="btn-primary w-full mt-2">
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full py-2.5 rounded-lg bg-gradient-to-r from-indigo-500 to-cyan-500 font-semibold hover:shadow-lg hover:shadow-cyan-500/30 hover:scale-[1.02] active:scale-95 transition-all disabled:opacity-60 disabled:hover:scale-100"
+          >
             {loading ? '登入中...' : '登入'}
           </button>
         </form>
+
+        <div className="mt-6 text-center">
+          <Link to="/welcome" className="text-xs text-slate-500 hover:text-cyan-300 transition-colors">
+            ← 回到首頁
+          </Link>
+        </div>
       </div>
     </div>
   )

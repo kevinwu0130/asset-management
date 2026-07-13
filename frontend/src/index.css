@@ -24,6 +24,112 @@ body { @apply bg-gray-50 text-gray-900; }
 .badge-red { @apply badge bg-red-100 text-red-800; }
 .badge-orange { @apply badge bg-orange-100 text-orange-800; }
 
+/* ===== Landing / Login 互動動畫 ===== */
+
+/* 進場：淡入上移 */
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-up { opacity: 0; animation: fade-up 0.7s ease-out forwards; }
+
+/* 滾動 reveal */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.7s ease-out, transform 0.7s ease-out;
+}
+[data-reveal].revealed { opacity: 1; transform: translateY(0); }
+
+/* 漸層文字流動 */
+@keyframes gradient-text {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+.animate-gradient-text { animation: gradient-text 4s ease infinite; }
+
+/* 上下漂浮 */
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+.animate-float { animation: float 5s ease-in-out infinite; }
+
+/* 背景色塊漂移 */
+@keyframes blob {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(40px, -30px) scale(1.1); }
+  66% { transform: translate(-30px, 30px) scale(0.95); }
+}
+.animate-blob { animation: blob 12s ease-in-out infinite; }
+
+/* 打字機游標 */
+@keyframes caret { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+.animate-caret { animation: caret 0.9s step-end infinite; }
+
+/* 長條圖生長 */
+@keyframes bar-grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+.animate-bar-grow { animation: bar-grow 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+
+/* 緩慢 ping */
+@keyframes ping-slow {
+  0% { box-shadow: 0 0 0 0 rgba(34, 211, 238, 0.6); }
+  70% { box-shadow: 0 0 0 8px rgba(34, 211, 238, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(34, 211, 238, 0); }
+}
+.animate-ping-slow { animation: ping-slow 2s ease-out infinite; }
+
+/* CTA 呼吸光暈 */
+@keyframes glow {
+  0%, 100% { box-shadow: 0 0 24px rgba(34, 211, 238, 0.25); }
+  50% { box-shadow: 0 0 48px rgba(99, 102, 241, 0.5); }
+}
+.animate-glow { animation: glow 3s ease-in-out infinite; }
+
+/* 登入錯誤晃動 */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-8px); }
+  40%, 80% { transform: translateX(8px); }
+}
+.animate-shake { animation: shake 0.45s ease-in-out; }
+
+/* 滑鼠聚光燈卡片 */
+.spotlight-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.3s;
+  background: radial-gradient(320px circle at var(--sx, 50%) var(--sy, 50%), rgba(34, 211, 238, 0.12), transparent 65%);
+  pointer-events: none;
+}
+.spotlight-card:hover::before { opacity: 1; }
+
+/* 3D 傾斜卡片的光澤 */
+.tilt-card { position: relative; }
+.tilt-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 1rem;
+  opacity: 0;
+  transition: opacity 0.3s;
+  background: radial-gradient(400px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.08), transparent 60%);
+  pointer-events: none;
+}
+.tilt-card:hover::after { opacity: 1; }
+
+/* 尊重使用者的減少動態偏好 */
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up, .animate-gradient-text, .animate-float, .animate-blob,
+  .animate-caret, .animate-bar-grow, .animate-ping-slow, .animate-glow, .animate-shake {
+    animation: none;
+  }
+  .animate-fade-up { opacity: 1; }
+  [data-reveal] { opacity: 1; transform: none; transition: none; }
+}
+
 table { @apply w-full text-sm; }
 th { @apply text-left px-4 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider bg-gray-50; }
 td { @apply px-4 py-3 border-t border-gray-100; }
